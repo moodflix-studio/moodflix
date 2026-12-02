@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MoodFlix player test</title>
+<style>
+  body{font-family:system-ui,Segoe UI,sans-serif;background:#100a1b;color:#f4eefc;margin:0;padding:24px;line-height:1.5}
+  main{max-width:860px;margin:0 auto;display:grid;gap:16px}
+  h1{margin:0}
+  button{padding:12px 20px;border-radius:999px;border:0;background:#b993ff;color:#170b2e;font-weight:800;font-size:1rem;cursor:pointer;justify-self:start}
+  button:disabled{opacity:.5}
+  #box{aspect-ratio:16/9;max-width:420px;background:#000;border-radius:12px;overflow:hidden}
+  #box iframe{width:100%;height:100%;border:0}
+  pre{background:#191027;border:1px solid #33254c;border-radius:12px;padding:14px;white-space:pre-wrap;word-break:break-word;margin:0;font-size:.92rem}
+  .muted{color:#a999c7}
+</style>
+</head>
+<body>
+<main>
+  <h1>MoodFlix player test</h1>
+  <p class="muted">Open this page through Live Server, press the button, wait about one minute, then send a screenshot of the result.</p>
+  <button id="go" type="button">Run test</button>
+  <div id="box"><div id="yt"></div></div>
+  <pre id="log">Press "Run test".</pre>
+</main>
+<script>
+const KEY = "AIzaSyDR2WIbNvrbDTF7evfj_XeRKxvGpjm2-ms";
+const logEl = document.getElementById("log");
+const lines = [];
+const log = t => { lines.push(t); logEl.textContent = lines.join("\n"); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let player, onEvent = null;
+
+function loadApi(){
+  return new Promise((res, rej) => {
+    if (window.YT && YT.Player) return res();
+    window.onYouTubeIframeAPIReady = res;
+    const s = document.createElement("script");
+    s.src = "https://www.youtube.com/iframe_api";
+    s.onerror = () => rej(new Error("Could not load https://www.youtube.com/iframe_api (blocked by network, firewall or an ad blocker?)"));
+    document.head.append(s);
+  });
+}
+function makePlayer(id){
+  return new Promise(res => {
+    const vars = { autoplay: 1, mute: 1, playsinline: 1 };
+    if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
+    player = new YT.Player("yt", { width: "100%", height: "100%", videoId: id, playerVars: vars,
+      events: { onReady: () => res(), onStateChange: e => onEvent && onEvent({ state: e.data }), onError: e => onEvent && onEvent({ error: e.data }) } });
+  });
+}
+function attempt(id, ms){
+  return new Promise(res => {
+    const done = v => { onEvent = null; clearTimeout(t); res(v); };
+    const t = setTimeout(() => done("no result after " + ms / 1000 + "s"), ms);
+    onEvent = ev => { if (ev.error != null) done("ERROR " + ev.error); else if (ev.state === 1) done("PLAYS"); };
+    player.loadVideoById(id);
+  });
+}
+
+document.getElementById("go").addEventListener("click", async e => {
+  e.target.disabled = true; lines.length = 0;
+  log("Address: " + location.href);
+  log("Protocol: " + location.protocol + "   Origin: " + location.origin);
+  log("Browser: " + navigator.userAgent.replace(/\).*/, ")"));
+  log("");
+  try { await loadApi(); log("1. YouTube player script loaded: OK"); }
+  catch(err){ log("1. FAILED: " + err.message); return; }
+
+  await makePlayer("M7lc1UVf-VE");
+  const base = await attempt("M7lc1UVf-VE", 9000);
+  log("2. YouTube's own demo video (always embeddable): " + base);
+  log(base === "PLAYS" ? "   -> Your browser and address are fine." : "   -> Problem is your browser, address or network, not the song.");
+  log("");
+
+  let ids = [];
+  try {
+    const q = new URLSearchParams({ part: "snippet", type: "video", maxResults: "6", q: "Three Little Birds Bob Marley lyrics", key: KEY, videoEmbeddable: "true", videoSyndicated: "true" });
+    const r = await fetch("https://www.googleapis.com/youtube/v3/search?" + q);
+    const j = await r.json();
+    if (!r.ok){ log("3. YouTube search FAILED: " + (j.error?.message || r.status)); return; }
+    ids = j.items.map(i => ({ id: i.id.videoId, title: i.snippet.title }));
+    log("3. YouTube search worked, " + ids.length + " results.");
+  } catch(err){ log("3. YouTube search FAILED: " + err.message); return; }
+
+  try {
+    const q = new URLSearchParams({ part: "status,contentDetails", id: ids.map(i => i.id).join(","), key: KEY });
+    const j = await (await fetch("https://www.googleapis.com/youtube/v3/videos?" + q)).json();
+    const info = Object.fromEntries((j.items || []).map(v => [v.id, v]));
+    log("");
+    for (const v of ids){
+      const i = info[v.id];
+      const rr = i?.contentDetails?.regionRestriction;
+      log("- " + v.title.slice(0, 60));
+      log("  id " + v.id + " | embeddable: " + i?.status?.embeddable + (rr ? " | region limits: " + JSON.stringify(rr) : ""));
+      v.res = await attempt(v.id, 9000);
+      log("  result in the player: " + v.res);
+    }
+  } catch(err){ log("4. Details failed: " + err.message); }
+
+  log("");
+  log("Done. Send a screenshot of this page.");
+  e.target.disabled = false;
+});
+</script>
+</body>
+</html>

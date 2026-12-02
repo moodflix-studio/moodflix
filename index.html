@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MoodFlix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Catamaran:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+
+<div class="bootsplash" id="boot" hidden><span class="brand-mark">M</span><span class="pulse"></span><span>Loading MoodFlix…</span></div>
+
+<!-- ============ LOGIN ============ -->
+<section id="login" class="login" hidden>
+  <div class="login-art">
+    <a class="brand" href="#login"><span class="brand-mark">M</span><span>Mood<b>Flix</b></span></a>
+    <div>
+      <h1>Your mood picks the <em>playlist.</em></h1>
+      <p class="sub">Songs, comedy, poems and speeches chosen for how you feel right now.</p>
+    </div>
+    <div class="emoji-orbit" aria-hidden="true">
+      <span>😠</span><span>😢</span><span>😄</span><span>😰</span><span>🥺</span><span>🥰</span><span>😐</span><span>😴</span><span>💔</span><span>🔥</span>
+    </div>
+  </div>
+  <div class="login-form-wrap">
+    <div class="login-box">
+      <div class="tabs" role="tablist" aria-label="Account">
+        <button type="button" role="tab" id="tab-login" aria-selected="true" aria-controls="form-login">Log in</button>
+        <button type="button" role="tab" id="tab-signup" aria-selected="false" aria-controls="form-signup">Sign up</button>
+      </div>
+
+      <form id="form-login" role="tabpanel" aria-labelledby="tab-login" novalidate>
+        <div>
+          <p class="eyebrow">Welcome back</p>
+          <h2>Log in to MoodFlix</h2>
+        </div>
+        <div class="field">
+          <label for="li-user">Username</label>
+          <input class="input" id="li-user" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="your username">
+        </div>
+        <div class="field">
+          <label for="li-pass">Password</label>
+          <div class="pw"><input class="input" id="li-pass" type="password" autocomplete="current-password" maxlength="64" placeholder="your password"><button type="button" data-show="li-pass">Show</button></div>
+        </div>
+        <button type="button" class="linkish" id="li-forgot" style="justify-self:start;font-size:.88rem" hidden>Forgot password?</button>
+        <p class="err" id="li-err" role="alert" hidden></p>
+        <p class="okmsg" id="li-ok" role="status" hidden></p>
+        <button class="btn primary wide" type="submit">Log in</button>
+        <p class="form-note">New here? <button type="button" class="linkish" data-go-tab="signup">Create an account</button></p>
+      </form>
+
+      <form id="form-signup" role="tabpanel" aria-labelledby="tab-signup" novalidate hidden>
+        <div>
+          <p class="eyebrow">Join MoodFlix</p>
+          <h2>Create your account</h2>
+        </div>
+        <div class="field">
+          <label for="su-name">Your name</label>
+          <input class="input" id="su-name" autocomplete="name" maxlength="40" placeholder="e.g. Kavin">
+        </div>
+        <div class="field">
+          <label for="su-user">Username</label>
+          <input class="input" id="su-user" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="3–20 letters, numbers or _">
+        </div>
+        <div class="field">
+          <label for="su-pass">Password</label>
+          <div class="pw"><input class="input" id="su-pass" type="password" autocomplete="new-password" maxlength="64" placeholder="at least 6 characters"><button type="button" data-show="su-pass">Show</button></div>
+        </div>
+        <div class="field">
+          <label for="su-pass2">Confirm password</label>
+          <input class="input" id="su-pass2" type="password" autocomplete="new-password" maxlength="64" placeholder="type it again">
+        </div>
+        <div class="field">
+          <span class="label">Languages you listen to</span>
+          <div class="chips" id="su-langs"></div>
+        </div>
+        <p class="err" id="su-err" role="alert" hidden></p>
+        <button class="btn primary wide" type="submit">Create account</button>
+        <p class="form-note">Already have an account? <button type="button" class="linkish" data-go-tab="login">Log in</button></p>
+      </form>
+      <p class="form-note" id="acct-note">Accounts are saved in this browser.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LOGIN SUCCESS ============ -->
+<div class="success" id="success" role="dialog" aria-modal="true" aria-labelledby="success-title" hidden>
+  <div class="success-card">
+    <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2 id="success-title">Login successful</h2>
+    <p id="success-msg">Welcome back!</p>
+    <div class="progress" aria-hidden="true"><i></i></div>
+    <button class="btn primary" type="button" id="success-go">Go to home</button>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div class="shell" id="shell" hidden>
+  <aside class="side">
+    <a class="brand" href="#home"><span class="brand-mark">M</span><span>Mood<b>Flix</b></span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="#home" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+      <a href="#search" data-nav="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</a>
+      <a href="#diary" data-nav="diary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></svg>My Diary</a>
+      <a href="#profile" data-nav="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</a>
+    </nav>
+    <div class="side-foot" id="side-foot"></div>
+  </aside>
+
+  <header class="topbar">
+    <a class="brand" href="#home"><span class="brand-mark">M</span><span>Mood<b>Flix</b></span></a>
+    <a href="#profile" id="top-avatar" aria-label="Profile"></a>
+  </header>
+
+  <main id="main">
+    <div class="view" data-view="home" hidden></div>
+    <div class="view" data-view="mood" hidden></div>
+    <div class="view" data-view="search" hidden></div>
+    <div class="view" data-view="diary" hidden></div>
+    <div class="view" data-view="profile" hidden></div>
+  </main>
+
+  <div class="nowbar" id="nowbar" hidden></div>
+
+  <div class="player" id="player" hidden>
+    <div class="pl-video"><div id="yt-frame"></div><div class="pl-msg" id="pl-msg" hidden></div></div>
+    <div class="pl-info">
+      <div class="pl-top">
+        <div class="eq" id="pl-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="pl-meta"><small id="pl-status">Now playing</small><div class="pt" id="pl-title"></div><div class="pa" id="pl-artist"></div></div>
+        <button class="icon-btn" type="button" id="pl-close" aria-label="Close player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="pl-bar"><span id="pl-cur">0:00</span><input type="range" id="pl-seek" min="0" max="1000" value="0" aria-label="Seek"><span id="pl-dur">0:00</span></div>
+      <div class="pl-ctrls">
+        <button class="icon-btn" type="button" id="pl-prev" aria-label="Previous song"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+        <button class="main" type="button" id="pl-toggle" aria-label="Pause"></button>
+        <button class="icon-btn" type="button" id="pl-next" aria-label="Next song"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="tabbar" aria-label="Main">
+    <a href="#home" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+    <a href="#search" data-nav="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</a>
+    <a href="#diary" data-nav="diary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></svg>Diary</a>
+    <a href="#profile" data-nav="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</a>
+  </nav>
+</div>
+
+<div id="modal-root"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js"></script>
+
+</body>
+</html>
